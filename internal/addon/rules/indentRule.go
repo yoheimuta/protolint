@@ -85,7 +85,6 @@ func (r IndentRule) Apply(
 type indentFix struct {
 	currentChars int
 	replacement  string
-	level        int
 	pos          meta.Position
 	isLast       bool
 }
@@ -247,6 +246,7 @@ func (v indentVisitor) validateFieldOptions(field meta.Meta) {
 
 	depth := 0
 	lastLine := 1 // The field already owns its first line.
+	optionBase := strings.Repeat(v.style, v.currentLevel)
 	for {
 		token, _, scanned, err := s.Scan()
 		if err != nil || token == scanner.TEOF {
@@ -261,13 +261,12 @@ func (v indentVisitor) validateFieldOptions(field meta.Meta) {
 			line := v.lines[pos.Line-1]
 			if strings.TrimSpace(line[:byteOffset(line, pos.Column)]) == "" {
 				switch {
-				case depth == 0 && token == scanner.TLEFTSQUARE,
-					depth == 1 && token == scanner.TRIGHTSQUARE:
-					v.validateIndentLeading(pos)
+				case depth == 0 && token == scanner.TLEFTSQUARE:
+					optionBase = line[:len(line)-len(strings.TrimLeftFunc(line, unicode.IsSpace))]
+				case depth == 1 && token == scanner.TRIGHTSQUARE:
+					v.validateIndentLeadingWithBase(pos, optionBase)
 				case depth == 1:
-					option := v
-					option.currentLevel++
-					option.validateIndentLeading(pos)
+					v.validateIndentLeadingWithBase(pos, optionBase)
 				}
 			}
 		}
@@ -371,7 +370,11 @@ func (v indentVisitor) VisitEdition(s *parser.Edition) (next bool) {
 func (v indentVisitor) validateIndentLeading(
 	pos meta.Position,
 ) {
-	v.validateIndent(pos, false)
+	v.validateIndentWithIndentation(pos, false, strings.Repeat(v.style, v.currentLevel))
+}
+
+func (v indentVisitor) validateIndentLeadingWithBase(pos meta.Position, base string) {
+	v.validateIndentWithIndentation(pos, false, base+v.style)
 }
 
 func (v indentVisitor) validateIndentLast(
@@ -383,6 +386,14 @@ func (v indentVisitor) validateIndentLast(
 func (v indentVisitor) validateIndent(
 	pos meta.Position,
 	isLast bool,
+) {
+	v.validateIndentWithIndentation(pos, isLast, strings.Repeat(v.style, v.currentLevel))
+}
+
+func (v indentVisitor) validateIndentWithIndentation(
+	pos meta.Position,
+	isLast bool,
+	indentation string,
 ) {
 	line := v.lines[pos.Line-1]
 	runes := []rune(line)
@@ -408,7 +419,6 @@ func (v indentVisitor) validateIndent(
 	v.indentFixes[pos.Line-1] = append(v.indentFixes[pos.Line-1], indentFix{
 		currentChars: len(leading),
 		replacement:  indentation,
-		level:        v.currentLevel,
 		pos:          pos,
 		isLast:       isLast,
 	})
@@ -467,7 +477,7 @@ func (v indentVisitor) fix(proto *parser.Proto) error {
 					// compose multiple lines in reverse order from right to left on one line.
 					var rlines []string
 					for j := len(fixes) - 1; 0 <= j; j-- {
-						indentation := strings.Repeat(v.style, fixes[j].level)
+						indentation := fixes[j].replacement
 						if fixes[j].isLast {
 							// deal with last position followed by ';'. See https://github.com/yoheimuta/protolint/issues/99
 							for 1 < fixes[j].pos.Column && line[byteOffset(line, fixes[j].pos.Column)] == ';' {

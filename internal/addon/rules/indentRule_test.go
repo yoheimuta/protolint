@@ -40,6 +40,15 @@ message Example {
   }
 }
 
+message ClangFormat {
+  google.protobuf.UInt32Value input_size_threshold = 3
+      [(validate.rules).uint32 = {lte: 524288 gte: 128}];
+  google.protobuf.UInt32Value multiline_options = 4
+      [
+        deprecated = true
+      ];
+}
+
 enum Status {
   STATUS_UNSPECIFIED = 0 [
       deprecated = true
@@ -67,13 +76,22 @@ message Example {
   ];
   string inline_value = 2 [deprecated = true];
   map<string, string> labels = 3
-  [
-    deprecated = true];
+      [
+        deprecated = true];
   oneof choice {
     string name = 4 [
       deprecated = true
     ];
   }
+}
+
+message ClangFormat {
+  google.protobuf.UInt32Value input_size_threshold = 3
+      [(validate.rules).uint32 = {lte: 524288 gte: 128}];
+  google.protobuf.UInt32Value multiline_options = 4
+      [
+        deprecated = true
+      ];
 }
 
 enum Status {
@@ -114,7 +132,7 @@ message Custom {
 	for _, failure := range apply(false) {
 		lines = append(lines, failure.Pos().Line)
 	}
-	if want := []int{5, 6, 7, 8, 11, 12, 15, 16, 22, 23, 28, 33, 34}; !reflect.DeepEqual(lines, want) {
+	if want := []int{5, 6, 7, 8, 12, 15, 16, 31, 32, 37, 42, 43}; !reflect.DeepEqual(lines, want) {
 		t.Errorf("lint reported lines %v, want %v", lines, want)
 	}
 
