@@ -264,7 +264,7 @@ func (v indentVisitor) validateFieldOptions(field meta.Meta) {
 				case depth == 0 && token == scanner.TLEFTSQUARE:
 					optionBase = line[:len(line)-len(strings.TrimLeftFunc(line, unicode.IsSpace))]
 				case depth == 1 && token == scanner.TRIGHTSQUARE:
-					v.validateIndentLeadingWithBase(pos, optionBase)
+					v.validateIndentWithIndentation(pos, false, optionBase)
 				case depth == 1:
 					v.validateIndentLeadingWithBase(pos, optionBase)
 				}
@@ -415,7 +415,6 @@ func (v indentVisitor) validateIndentWithIndentation(
 	// so every element on it is judged by the line's indentation.
 	judgedByLineIndent := isFirstOnLine || v.notInsertNewline
 
-	indentation := strings.Repeat(v.style, v.currentLevel)
 	v.indentFixes[pos.Line-1] = append(v.indentFixes[pos.Line-1], indentFix{
 		currentChars: len(leading),
 		replacement:  indentation,
