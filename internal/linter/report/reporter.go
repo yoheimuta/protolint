@@ -3,6 +3,7 @@ package report
 import (
 	"io"
 	"os"
+	"path/filepath"
 
 	"github.com/yoheimuta/protolint/linter/report"
 )
@@ -25,7 +26,10 @@ type ReportersWithOutput []ReporterWithOutput
 
 func (ro ReporterWithOutput) ReportWithFallback(w io.Writer, failures []report.Failure) error {
 	if ro.targetFile != WriteToConsole {
-		var err error
+		err := os.MkdirAll(filepath.Dir(ro.targetFile), 0755)
+		if err != nil {
+			return err
+		}
 		w, err = os.OpenFile(ro.targetFile, os.O_WRONLY|os.O_CREATE, 0666)
 		if err != nil {
 			return err
