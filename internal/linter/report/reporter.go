@@ -26,7 +26,7 @@ type ReportersWithOutput []ReporterWithOutput
 func (ro ReporterWithOutput) ReportWithFallback(w io.Writer, failures []report.Failure) error {
 	if ro.targetFile != WriteToConsole {
 		var err error
-		w, err = os.OpenFile(ro.targetFile, os.O_WRONLY|os.O_CREATE, 0666)
+		w, err = os.OpenFile(ro.targetFile, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0666)
 		if err != nil {
 			return err
 		}

@@ -2,15 +2,48 @@ package reporters_test
 
 import (
 	"bytes"
+	"encoding/json"
+	"io"
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/yoheimuta/go-protoparser/v4/parser/meta"
 
+	lintreport "github.com/yoheimuta/protolint/internal/linter/report"
 	"github.com/yoheimuta/protolint/internal/linter/report/reporters"
 	"github.com/yoheimuta/protolint/linter/report"
 	"github.com/yoheimuta/protolint/linter/rule"
 )
+
+func TestJSONReporter_ReplacesPreviousReport(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "report.json")
+	reporter := lintreport.NewReporterWithOutput(reporters.JSONReporter{}, path)
+	failures := []report.Failure{
+		report.Failuref(meta.Position{Filename: "example.proto", Line: 1, Column: 1},
+			"FILE_NAMES_LOWER_SNAKE_CASE", string(rule.SeverityError), "Invalid file name"),
+	}
+	if err := reporter.ReportWithFallback(io.Discard, failures); err != nil {
+		t.Fatalf("write first report: %v", err)
+	}
+	if err := reporter.ReportWithFallback(io.Discard, nil); err != nil {
+		t.Fatalf("write second report: %v", err)
+	}
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read second report: %v", err)
+	}
+	var result struct {
+		Lints []json.RawMessage
+	}
+	if err := json.Unmarshal(data, &result); err != nil {
+		t.Fatalf("second report is invalid JSON: %v", err)
+	}
+	if len(result.Lints) != 0 {
+		t.Fatalf("second report contains %d lint failures, want 0", len(result.Lints))
+	}
+}
 
 func TestJSONReporter_Report(t *testing.T) {
 	tests := []struct {
