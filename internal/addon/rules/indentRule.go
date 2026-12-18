@@ -5,6 +5,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/yoheimuta/go-protoparser/v4/lexer/scanner"
 	"github.com/yoheimuta/go-protoparser/v4/parser"
 	"github.com/yoheimuta/go-protoparser/v4/parser/meta"
 
@@ -72,6 +73,7 @@ func (r IndentRule) Apply(
 
 	v := &indentVisitor{
 		BaseFixableVisitor: base,
+		lines:              base.Fixer.Lines(),
 		style:              r.style,
 		fixMode:            r.fixMode,
 		notInsertNewline:   r.notInsertNewline,
@@ -83,13 +85,13 @@ func (r IndentRule) Apply(
 type indentFix struct {
 	currentChars int
 	replacement  string
-	level        int
 	pos          meta.Position
 	isLast       bool
 }
 
 type indentVisitor struct {
 	*visitor.BaseFixableVisitor
+	lines        []string
 	style        string
 	currentLevel int
 
@@ -124,6 +126,9 @@ func (v indentVisitor) VisitEnumField(f *parser.EnumField) (next bool) {
 	for _, comment := range f.Comments {
 		v.validateIndentLeading(comment.Meta.Pos)
 	}
+	if len(f.EnumValueOptions) > 0 {
+		v.validateFieldOptions(f.Meta)
+	}
 	return false
 }
 
@@ -145,6 +150,9 @@ func (v indentVisitor) VisitField(f *parser.Field) (next bool) {
 	v.validateIndentLeading(f.Meta.Pos)
 	for _, comment := range f.Comments {
 		v.validateIndentLeading(comment.Meta.Pos)
+	}
+	if len(f.FieldOptions) > 0 {
+		v.validateFieldOptions(f.Meta)
 	}
 	return false
 }
@@ -175,6 +183,9 @@ func (v indentVisitor) VisitMapField(m *parser.MapField) (next bool) {
 	v.validateIndentLeading(m.Meta.Pos)
 	for _, comment := range m.Comments {
 		v.validateIndentLeading(comment.Meta.Pos)
+	}
+	if len(m.FieldOptions) > 0 {
+		v.validateFieldOptions(m.Meta)
 	}
 	return false
 }
@@ -212,7 +223,65 @@ func (v indentVisitor) VisitOneofField(f *parser.OneofField) (next bool) {
 	for _, comment := range f.Comments {
 		v.validateIndentLeading(comment.Meta.Pos)
 	}
+	if len(f.FieldOptions) > 0 {
+		v.validateFieldOptions(f.Meta)
+	}
 	return false
+}
+
+func (v indentVisitor) validateFieldOptions(field meta.Meta) {
+	start, end := field.Pos, field.LastPos
+	if start.Line == end.Line {
+		return
+	}
+
+	// Field options have no source positions in the AST. Scan the field text so
+	// brackets in quoted values and comments cannot be mistaken for delimiters.
+	lines := append([]string(nil), v.lines[start.Line-1:end.Line]...)
+	lines[0] = lines[0][byteOffset(lines[0], start.Column):]
+	last := len(lines) - 1
+	lines[last] = lines[last][:byteOffset(lines[last], end.Column)]
+	s := scanner.NewScanner(strings.NewReader(strings.Join(lines, "\n")))
+	s.Mode = scanner.ScanStrLit | scanner.ScanComment
+
+	depth := 0
+	lastLine := 1 // The field already owns its first line.
+	optionBase := strings.Repeat(v.style, v.currentLevel)
+	for {
+		token, _, scanned, err := s.Scan()
+		if err != nil || token == scanner.TEOF {
+			return
+		}
+		pos := scanned.Position
+		if pos.Line != lastLine {
+			lastLine = pos.Line
+			pos.Line += start.Line - 1
+			pos.Offset += start.Offset
+			pos.Filename = start.Filename
+			line := v.lines[pos.Line-1]
+			if strings.TrimSpace(line[:byteOffset(line, pos.Column)]) == "" {
+				switch {
+				case depth == 0 && token == scanner.TLEFTSQUARE:
+					optionBase = line[:len(line)-len(strings.TrimLeftFunc(line, unicode.IsSpace))]
+				case depth == 1 && token == scanner.TRIGHTSQUARE:
+					v.validateIndentWithIndentation(pos, false, optionBase)
+				case depth == 1:
+					v.validateIndentLeadingWithBase(pos, optionBase)
+				}
+			}
+		}
+
+		// Keep the indentation inside nested option values as written.
+		switch token {
+		case scanner.TLEFTSQUARE, scanner.TLEFTCURLY:
+			depth++
+		case scanner.TRIGHTSQUARE, scanner.TRIGHTCURLY:
+			depth--
+			if depth == 0 {
+				return
+			}
+		}
+	}
 }
 
 func (v indentVisitor) VisitOption(o *parser.Option) (next bool) {
@@ -242,7 +311,7 @@ func (v indentVisitor) VisitReserved(r *parser.Reserved) (next bool) {
 func (v indentVisitor) VisitRPC(r *parser.RPC) (next bool) {
 	v.validateIndentLeading(r.Meta.Pos)
 	defer func() {
-		line := v.Fixer.Lines()[r.Meta.LastPos.Line-1]
+		line := v.lines[r.Meta.LastPos.Line-1]
 		runes := []rune(line)
 		for i := r.Meta.LastPos.Column - 2; 0 < i; i-- {
 			r := runes[i]
@@ -301,7 +370,11 @@ func (v indentVisitor) VisitEdition(s *parser.Edition) (next bool) {
 func (v indentVisitor) validateIndentLeading(
 	pos meta.Position,
 ) {
-	v.validateIndent(pos, false)
+	v.validateIndentWithIndentation(pos, false, strings.Repeat(v.style, v.currentLevel))
+}
+
+func (v indentVisitor) validateIndentLeadingWithBase(pos meta.Position, base string) {
+	v.validateIndentWithIndentation(pos, false, base+v.style)
 }
 
 func (v indentVisitor) validateIndentLast(
@@ -314,7 +387,15 @@ func (v indentVisitor) validateIndent(
 	pos meta.Position,
 	isLast bool,
 ) {
-	line := v.Fixer.Lines()[pos.Line-1]
+	v.validateIndentWithIndentation(pos, isLast, strings.Repeat(v.style, v.currentLevel))
+}
+
+func (v indentVisitor) validateIndentWithIndentation(
+	pos meta.Position,
+	isLast bool,
+	indentation string,
+) {
+	line := v.lines[pos.Line-1]
 	runes := []rune(line)
 	column := pos.Column
 	if isLast {
@@ -334,11 +415,9 @@ func (v indentVisitor) validateIndent(
 	// so every element on it is judged by the line's indentation.
 	judgedByLineIndent := isFirstOnLine || v.notInsertNewline
 
-	indentation := strings.Repeat(v.style, v.currentLevel)
 	v.indentFixes[pos.Line-1] = append(v.indentFixes[pos.Line-1], indentFix{
 		currentChars: len(leading),
 		replacement:  indentation,
-		level:        v.currentLevel,
 		pos:          pos,
 		isLast:       isLast,
 	})
@@ -397,7 +476,7 @@ func (v indentVisitor) fix(proto *parser.Proto) error {
 					// compose multiple lines in reverse order from right to left on one line.
 					var rlines []string
 					for j := len(fixes) - 1; 0 <= j; j-- {
-						indentation := strings.Repeat(v.style, fixes[j].level)
+						indentation := fixes[j].replacement
 						if fixes[j].isLast {
 							// deal with last position followed by ';'. See https://github.com/yoheimuta/protolint/issues/99
 							for 1 < fixes[j].pos.Column && line[byteOffset(line, fixes[j].pos.Column)] == ';' {
