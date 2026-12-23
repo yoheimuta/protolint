@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+message Error {
+  string reason_for_error = 1; // protolint:disable:this FIELD_NAMES_EXCLUDE_PREPOSITIONS
+  // protolint:disable:next FIELD_NAMES_EXCLUDE_PREPOSITIONS
+  int64 cpu_usage_at_time_of_failure = 2; // keep this comment
+  map<string, string> name_of_song = 3; // protolint:disable:this FIELD_NAMES_EXCLUDE_PREPOSITIONS
+  oneof detail {
+    string body_with_link = 4; // protolint:disable:this FIELD_NAMES_EXCLUDE_PREPOSITIONS
+  }
+}

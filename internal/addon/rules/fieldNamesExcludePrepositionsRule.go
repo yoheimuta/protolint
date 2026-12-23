@@ -6,6 +6,7 @@ import (
 	"github.com/yoheimuta/go-protoparser/v4/parser"
 
 	"github.com/yoheimuta/protolint/internal/stringsutil"
+	"github.com/yoheimuta/protolint/linter/autodisable"
 	"github.com/yoheimuta/protolint/linter/report"
 	"github.com/yoheimuta/protolint/linter/rule"
 	"github.com/yoheimuta/protolint/linter/strs"
@@ -44,8 +45,9 @@ var defaultPrepositions = []string{
 // See https://cloud.google.com/apis/design/naming_convention#field_names.
 type FieldNamesExcludePrepositionsRule struct {
 	RuleWithSeverity
-	prepositions []string
-	excludes     []string
+	prepositions    []string
+	excludes        []string
+	autoDisableType autodisable.PlacementType
 }
 
 // NewFieldNamesExcludePrepositionsRule creates a new FieldNamesExcludePrepositionsRule.
@@ -53,6 +55,7 @@ func NewFieldNamesExcludePrepositionsRule(
 	severity rule.Severity,
 	prepositions []string,
 	excludes []string,
+	autoDisableType autodisable.PlacementType,
 ) FieldNamesExcludePrepositionsRule {
 	if len(prepositions) == 0 {
 		prepositions = defaultPrepositions
@@ -61,6 +64,7 @@ func NewFieldNamesExcludePrepositionsRule(
 		RuleWithSeverity: RuleWithSeverity{severity: severity},
 		prepositions:     prepositions,
 		excludes:         excludes,
+		autoDisableType:  autoDisableType,
 	}
 }
 
@@ -86,7 +90,7 @@ func (r FieldNamesExcludePrepositionsRule) Apply(proto *parser.Proto) ([]report.
 		prepositions:   r.prepositions,
 		excludes:       r.excludes,
 	}
-	return visitor.RunVisitor(v, proto, r.ID())
+	return visitor.RunVisitorAutoDisable(v, proto, r.ID(), r.autoDisableType)
 }
 
 type fieldNamesExcludePrepositionsVisitor struct {
