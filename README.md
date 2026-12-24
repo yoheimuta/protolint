@@ -181,7 +181,7 @@ protolint is available as a [pre-commit](https://pre-commit.com) hook.  Add this
 ```yaml
 repos:
   - repo: https://github.com/yoheimuta/protolint
-    rev: v0.56.3 # Select a release here
+    rev: v0.60.0 # Select a release here
     hooks:
       - id: protolint
 ```
