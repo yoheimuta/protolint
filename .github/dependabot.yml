@@ -23,3 +23,14 @@ updates:
     # Check for updates once a week
     schedule:
       interval: weekly
+    # Majors that need a separate, manual upgrade. Security updates are not affected.
+    ignore:
+      # Keep the types on the oldest Node.js major in "engines" (>=20.18.1)
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+      # 66 and later require ESLint 10; upgrade both together
+      - dependency-name: eslint-plugin-unicorn
+        update-types: [version-update:semver-major]
+      # undici 8 requires Node.js >=22.19, but "engines" still allows 20
+      - dependency-name: undici
+        update-types: [version-update:semver-major]
