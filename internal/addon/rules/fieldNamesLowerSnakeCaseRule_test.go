@@ -208,6 +208,18 @@ func TestFieldNamesLowerSnakeCaseRule_Apply_disable(t *testing.T) {
 			inputPlacementType: autodisable.ThisThenNext,
 			wantFilename:       "disable_this.proto",
 		},
+		{
+			name:               "merge into existing block comments",
+			inputFilename:      "invalid_block_comment.proto",
+			inputPlacementType: autodisable.ThisThenNext,
+			wantFilename:       "disable_this_block_comment.proto",
+		},
+		{
+			name:               "do nothing for already merged block comments",
+			inputFilename:      "disable_this_block_comment.proto",
+			inputPlacementType: autodisable.ThisThenNext,
+			wantFilename:       "disable_this_block_comment.proto",
+		},
 	}
 
 	for _, test := range tests {
