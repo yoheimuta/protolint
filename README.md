@@ -190,18 +190,20 @@ For Docker-based execution, use the `protolint-docker` hook:
 ```yaml
 repos:
   - repo: https://github.com/yoheimuta/protolint
+    rev: v0.60.0 # Select a release here
     hooks:
       - id: protolint-docker # Uses yoheimuta/protolint:latest by default
 ```
 
-**Important:** For Docker hooks, the `rev` parameter is meaningless for versioning per [pre-commit's design](https://pre-commit.com/#docker_image). To pin to a specific protolint version, specify the Docker image tag in the `entry`:
+**Important:** pre-commit requires `rev`, but for this hook it only selects the hook definition, not the [Docker image](https://pre-commit.com/#docker_image) version. To pin to a specific protolint version, specify the Docker image tag (without the `v` prefix) in the `entry`:
 
 ```yaml
 repos:
   - repo: https://github.com/yoheimuta/protolint
+    rev: v0.60.0
     hooks:
       - id: protolint-docker
-        entry: yoheimuta/protolint:v0.55.6 lint # Pin to specific version
+        entry: yoheimuta/protolint:0.60.0 lint # Pin to specific version
 ```
 
 ## Editor Integration
