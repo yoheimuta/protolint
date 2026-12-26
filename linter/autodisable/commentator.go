@@ -1,7 +1,7 @@
 package autodisable
 
 import (
-	"log"
+	"strings"
 
 	"github.com/yoheimuta/go-protoparser/v4/parser"
 	"github.com/yoheimuta/protolint/linter/disablerule"
@@ -47,15 +47,20 @@ loop:
 
 func (c *commentator) tryMergeInline(inline *parser.Comment) bool {
 	matches := disablerule.ReDisableThis.FindStringIndex(inline.Raw)
-	log.Println(matches)
 	if matches != nil {
 		extracted := inline.Raw[matches[0]:matches[1]]
-		log.Println(extracted)
+		merged := extracted + " " + c.ruleID
+		if strings.HasPrefix(inline.Raw, "/*") && strings.HasSuffix(extracted, "*/") {
+			// Keep the rule ID inside the block comment, separated from the terminator by a space
+			// because the rule IDs are split by whitespace.
+			body := strings.TrimRight(strings.TrimSuffix(extracted, "*/"), " \t")
+			merged = body + " " + c.ruleID + " */"
+		}
 		startPos := inline.Meta.Pos.Offset
 		c.fixing.Replace(fixer.TextEdit{
 			Pos:     startPos + matches[0],
 			End:     startPos + matches[1] - 1,
-			NewText: []byte(extracted + " " + c.ruleID),
+			NewText: []byte(merged),
 		})
 		return true
 	}

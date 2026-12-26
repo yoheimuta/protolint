@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+message Block {
+  string fieldA = 1; /* protolint:disable:this FIELD_NAMES_EXCLUDE_PREPOSITIONS */
+  string fieldB = 2; /* protolint:disable:this FIELD_NAMES_EXCLUDE_PREPOSITIONS*/
+  string fieldC = 3; /* protolint:disable:this FIELD_NAMES_EXCLUDE_PREPOSITIONS
+                        with a reason */
+  string fieldD = 4; // protolint:disable:this FIELD_NAMES_EXCLUDE_PREPOSITIONS
+}
