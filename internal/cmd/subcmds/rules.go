@@ -136,6 +136,7 @@ func newAllInternalRules(
 			fieldNamesExcludePrepositions.Severity,
 			fieldNamesExcludePrepositions.Prepositions,
 			fieldNamesExcludePrepositions.Excludes,
+			autoDisableType,
 		),
 		rules.NewFieldsHaveCommentRule(
 			fieldsHaveComment.Severity,
@@ -168,6 +169,7 @@ func newAllInternalRules(
 			messageNamesExcludePrepositions.Severity,
 			messageNamesExcludePrepositions.Prepositions,
 			messageNamesExcludePrepositions.Excludes,
+			autoDisableType,
 		),
 		rules.NewMessagesHaveCommentRule(
 			messagesHaveComment.Severity,

@@ -6,6 +6,7 @@ import (
 	"github.com/yoheimuta/go-protoparser/v4/parser"
 
 	"github.com/yoheimuta/protolint/internal/stringsutil"
+	"github.com/yoheimuta/protolint/linter/autodisable"
 	"github.com/yoheimuta/protolint/linter/report"
 	"github.com/yoheimuta/protolint/linter/rule"
 	"github.com/yoheimuta/protolint/linter/strs"
@@ -17,8 +18,9 @@ import (
 // See https://cloud.google.com/apis/design/naming_convention#message_names.
 type MessageNamesExcludePrepositionsRule struct {
 	RuleWithSeverity
-	prepositions []string
-	excludes     []string
+	prepositions    []string
+	excludes        []string
+	autoDisableType autodisable.PlacementType
 }
 
 // NewMessageNamesExcludePrepositionsRule creates a new MessageNamesExcludePrepositionsRule.
@@ -26,6 +28,7 @@ func NewMessageNamesExcludePrepositionsRule(
 	severity rule.Severity,
 	prepositions []string,
 	excludes []string,
+	autoDisableType autodisable.PlacementType,
 ) MessageNamesExcludePrepositionsRule {
 	if len(prepositions) == 0 {
 		for _, p := range defaultPrepositions {
@@ -36,6 +39,7 @@ func NewMessageNamesExcludePrepositionsRule(
 		RuleWithSeverity: RuleWithSeverity{severity: severity},
 		prepositions:     prepositions,
 		excludes:         excludes,
+		autoDisableType:  autoDisableType,
 	}
 }
 
@@ -61,7 +65,7 @@ func (r MessageNamesExcludePrepositionsRule) Apply(proto *parser.Proto) ([]repor
 		prepositions:   r.prepositions,
 		excludes:       r.excludes,
 	}
-	return visitor.RunVisitor(v, proto, r.ID())
+	return visitor.RunVisitorAutoDisable(v, proto, r.ID(), r.autoDisableType)
 }
 
 type messageNamesExcludePrepositionsVisitor struct {

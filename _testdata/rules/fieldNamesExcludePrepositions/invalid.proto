@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+message Error {
+  string reason_for_error = 1;
+  int64 cpu_usage_at_time_of_failure = 2; // keep this comment
+  map<string, string> name_of_song = 3;
+  oneof detail {
+    string body_with_link = 4;
+  }
+}

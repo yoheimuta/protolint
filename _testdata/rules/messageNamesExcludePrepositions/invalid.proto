@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+message AccountStatus {
+  message StatusOfAccount {
+    string name = 1;
+  }
+}
+
+message WithAccountForActive {
+  string name = 1;
+}

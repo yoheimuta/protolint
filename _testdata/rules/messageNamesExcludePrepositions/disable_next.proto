@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+message AccountStatus {
+  // protolint:disable:next MESSAGE_NAMES_EXCLUDE_PREPOSITIONS
+  message StatusOfAccount {
+    string name = 1;
+  }
+}
+
+// protolint:disable:next MESSAGE_NAMES_EXCLUDE_PREPOSITIONS
+message WithAccountForActive {
+  string name = 1;
+}
