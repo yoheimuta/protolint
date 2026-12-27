@@ -283,6 +283,21 @@ func TestToUpperSnakeCase(t *testing.T) {
 			want:  "LIST_ITC_DEPARTMENT_REGION",
 		},
 		{
+			name:  "convert from camel-case strings includes a digit",
+			input: "Ipv6AccessType",
+			want:  "IPV6_ACCESS_TYPE",
+		},
+		{
+			name:  "convert from camel-case strings includes continuous digits",
+			input: "Sha256HashV2",
+			want:  "SHA256_HASH_V2",
+		},
+		{
+			name:  "convert from camel-case strings includes digits after an abbreviation",
+			input: "SHA256Hash",
+			want:  "SHA256_HASH",
+		},
+		{
 			name:  "input consists of kebab case",
 			input: "account-status",
 			want:  "ACCOUNT_STATUS",
@@ -325,6 +340,11 @@ func TestToLowerSnakeCase(t *testing.T) {
 			name:  "input consists of words without an initial capital",
 			input: "accountStatus",
 			want:  "account_status",
+		},
+		{
+			name:  "input includes digits",
+			input: "sha256HashV2",
+			want:  "sha256_hash_v2",
 		},
 		{
 			name:  "input consists of kebab case",

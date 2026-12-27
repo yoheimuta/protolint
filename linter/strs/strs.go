@@ -108,9 +108,7 @@ func ToUpperSnakeCase(s string) string {
 	if ws == nil {
 		ws = []string{s}
 	}
-	return strings.ToUpper(
-		strings.Join(ws, "_"),
-	)
+	return strings.ToUpper(joinWords(ws))
 }
 
 // ToLowerSnakeCase converts s to lower_snake_case.
@@ -121,9 +119,20 @@ func ToLowerSnakeCase(s string) string {
 	if ws == nil {
 		ws = []string{s}
 	}
-	return strings.ToLower(
-		strings.Join(ws, "_"),
-	)
+	return strings.ToLower(joinWords(ws))
+}
+
+// joinWords joins the words with underscores. A word which starts with a digit is appended to the previous one
+// because an underscore must be followed by a letter. See https://protobuf.dev/programming-guides/style.
+func joinWords(ws []string) string {
+	var output string
+	for i, w := range ws {
+		if 0 < i && !isDigit(rune(w[0])) {
+			output += "_"
+		}
+		output += w
+	}
+	return output
 }
 
 // ToUpperCamelCase converts s to UpperCamelCase.
