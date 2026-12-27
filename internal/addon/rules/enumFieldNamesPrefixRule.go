@@ -1,6 +1,7 @@
 package rules
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/yoheimuta/go-protoparser/v4/lexer"
@@ -81,7 +82,7 @@ func (v *enumFieldNamesPrefixVisitor) VisitEnum(enum *parser.Enum) bool {
 // VisitEnumField checks the enum field.
 func (v *enumFieldNamesPrefixVisitor) VisitEnumField(field *parser.EnumField) bool {
 	expectedPrefix := strs.ToUpperSnakeCase(v.enumName)
-	if !strings.HasPrefix(field.Ident, expectedPrefix) {
+	if !strings.HasPrefix(field.Ident, expectedPrefix) && !strings.HasPrefix(joinDigits(field.Ident), expectedPrefix) {
 		v.AddFailuref(field.Meta.Pos, "EnumField name %q should have the prefix %q", field.Ident, expectedPrefix)
 
 		expected := expectedPrefix + "_" + field.Ident
@@ -98,4 +99,13 @@ func (v *enumFieldNamesPrefixVisitor) VisitEnumField(field *parser.EnumField) bo
 		}
 	}
 	return false
+}
+
+// underscoreBeforeDigit matches an underscore followed by a digit.
+var underscoreBeforeDigit = regexp.MustCompile(`_([0-9])`)
+
+// joinDigits removes the underscores before digits. This rule used to require the prefix SHA_2_5_6_HASH for the enum
+// Sha256Hash, so the names which follow that form have to stay valid.
+func joinDigits(ident string) string {
+	return underscoreBeforeDigit.ReplaceAllString(ident, "$1")
 }

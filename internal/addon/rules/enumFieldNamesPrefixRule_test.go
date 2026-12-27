@@ -106,6 +106,40 @@ func TestEnumFieldNamesPrefixRule_Apply(t *testing.T) {
 			},
 		},
 		{
+			name: "no failures for proto with valid enum field names even when its enum name includes digits",
+			inputProto: &parser.Proto{
+				ProtoBody: []parser.Visitee{
+					&parser.Service{},
+					&parser.Enum{
+						EnumName: "Sha256Hash",
+						EnumBody: []parser.Visitee{
+							&parser.EnumField{
+								Ident:  "SHA256_HASH_UNSPECIFIED",
+								Number: "0",
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "no failures for proto with enum field names which have an underscore before every digit",
+			inputProto: &parser.Proto{
+				ProtoBody: []parser.Visitee{
+					&parser.Service{},
+					&parser.Enum{
+						EnumName: "Sha256Hash",
+						EnumBody: []parser.Visitee{
+							&parser.EnumField{
+								Ident:  "SHA_2_5_6_HASH_UNSPECIFIED",
+								Number: "0",
+							},
+						},
+					},
+				},
+			},
+		},
+		{
 			name: "failures for proto with invalid enum field names",
 			inputProto: &parser.Proto{
 				ProtoBody: []parser.Visitee{
@@ -176,6 +210,11 @@ func TestEnumFieldNamesPrefixRule_Apply_fix(t *testing.T) {
 			name:          "fix for an incorrect proto",
 			inputFilename: "invalid.proto",
 			wantFilename:  "prefix.proto",
+		},
+		{
+			name:          "fix for an incorrect proto whose enum name includes digits",
+			inputFilename: "invalid_digits.proto",
+			wantFilename:  "prefix_digits.proto",
 		},
 	}
 
