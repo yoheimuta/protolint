@@ -17,6 +17,9 @@ lint:
     exclude:
       # NOTE: UNIX paths will be properly accepted by both UNIX and Windows.
       - path/to/file
+    # Glob patterns for individual files. Use forward slashes on all platforms.
+    exclude_patterns:
+      - "**/*_generated.proto"
 
   # Linter directories to walk.
   directories:
@@ -24,6 +27,9 @@ lint:
     exclude:
       # NOTE: UNIX paths will be properly accepted by both UNIX and Windows.
       - path/to/dir
+    # A matching directory and all of its descendants are excluded.
+    exclude_patterns:
+      - "**/build"
 
   # Linter rules.
   # Run `protolint list` to see all available rules.
