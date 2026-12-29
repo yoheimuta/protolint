@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/bmatcuk/doublestar/v4"
 	"github.com/yoheimuta/protolint/internal/stringsutil"
 )
 
@@ -38,7 +39,24 @@ func GetExternalConfig(
 		return nil, err
 	}
 
-	return reader.LoadExternalConfig()
+	config, err := reader.LoadExternalConfig()
+	if err != nil || config == nil {
+		return config, err
+	}
+	for _, group := range []struct {
+		field    string
+		patterns []string
+	}{
+		{"lint.files.exclude_patterns", config.Lint.Files.ExcludePatterns},
+		{"lint.directories.exclude_patterns", config.Lint.Directories.ExcludePatterns},
+	} {
+		for _, pattern := range group.patterns {
+			if pattern == "" || !doublestar.ValidatePattern(pattern) {
+				return nil, fmt.Errorf("%s: invalid glob pattern %q in %s", config.SourcePath, pattern, group.field)
+			}
+		}
+	}
+	return config, nil
 }
 
 func getLoaderFromExtension(filePath string) (configLoader, error) {
