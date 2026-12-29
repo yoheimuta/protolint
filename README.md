@@ -606,6 +606,12 @@ protolint can operate using a config file named `.protolint.yaml`.
 
 Refer to [_example/config/.protolint.yaml](_example/config/.protolint.yaml) for the config file specification.
 
+Use `lint.files.exclude_patterns` and `lint.directories.exclude_patterns`
+to exclude paths by glob. Write patterns with forward slashes on all platforms.
+For example, `"**/build"` in the directory list excludes files under any
+`build` directory, including one at the project root. The existing `exclude`
+lists accept literal paths.
+
 protolint will automatically search a current working directory for the config file by default
 and successive parent directories all the way up to the root directory of the filesystem.
 And it can search the specified directory with `-config_dir_path` flag.

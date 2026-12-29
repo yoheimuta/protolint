@@ -2,7 +2,9 @@ package config_test
 
 import (
 	"os"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/yoheimuta/protolint/internal/setting_test"
@@ -10,6 +12,60 @@ import (
 	"github.com/yoheimuta/protolint/internal/linter/config"
 	"github.com/yoheimuta/protolint/linter/rule"
 )
+
+func TestExcludePatterns(t *testing.T) {
+	filename := filepath.Join(t.TempDir(), "protolint.yaml")
+	content := []byte(`lint:
+  directories:
+    exclude: ["vendor"]
+    exclude_patterns: ["**/build"]
+  files:
+    exclude_patterns: ["**/*_generated.proto"]
+`)
+	if err := os.WriteFile(filename, content, 0600); err != nil {
+		t.Fatal(err)
+	}
+	conf, err := config.GetExternalConfig(filename, "")
+	if err != nil || conf == nil {
+		t.Fatalf("load config: %v", err)
+	}
+
+	const ruleID = "INDENT"
+	for _, tt := range []struct {
+		path string
+		skip bool
+	}{
+		{"build/example.proto", true},
+		{"project/build/cache/example.proto", true},
+		{"project/building/example.proto", false},
+		{"example_generated.proto", true},
+		{"project/internal/example_generated.proto", true},
+		{"project/internal/generated.proto", false},
+		{"vendor/example.proto", true},
+	} {
+		t.Run(tt.path, func(t *testing.T) {
+			if got := conf.ShouldSkipRule(ruleID, filepath.FromSlash(tt.path), []string{ruleID}); got != tt.skip {
+				t.Errorf("ShouldSkipRule = %t, want %t", got, tt.skip)
+			}
+		})
+	}
+}
+
+func TestInvalidExcludePattern(t *testing.T) {
+	for _, field := range []string{"files", "directories"} {
+		t.Run(field, func(t *testing.T) {
+			filename := filepath.Join(t.TempDir(), "protolint.yaml")
+			content := []byte("lint:\n  " + field + ":\n    exclude_patterns: ['[invalid']\n")
+			if err := os.WriteFile(filename, content, 0600); err != nil {
+				t.Fatal(err)
+			}
+			_, err := config.GetExternalConfig(filename, "")
+			if err == nil || !strings.Contains(err.Error(), "lint."+field+".exclude_patterns") {
+				t.Fatalf("expected an invalid pattern error for %s, got %v", field, err)
+			}
+		})
+	}
+}
 
 func TestGetExternalConfig(t *testing.T) {
 	for _, test := range []struct {
