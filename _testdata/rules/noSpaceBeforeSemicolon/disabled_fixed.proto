@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+message Disabled {
+  // protolint:disable:next NO_SPACE_BEFORE_SEMICOLON
+  string next = 1 ;
+  string this = 2 ; // protolint:disable:this NO_SPACE_BEFORE_SEMICOLON
+  string reported = 3;
+}

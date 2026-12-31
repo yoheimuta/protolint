@@ -1,0 +1,46 @@
+syntax = "proto2" ;
+
+package foo.bar  ;
+
+import "a;b ;.proto"	;
+
+option java_package = "x ; y" ;
+option (file_opt) = { a: 1 ; b: "}" } ;
+
+// A comment ; stays as it is.
+message Outer {
+  option deprecated = true ;
+  optional string name = 1 ;
+  optional string title = 2 [default = "名前 ;"] ; // Stays ; too.
+  map<string, int32> scores = 3   ;
+  reserved 4, 5 ;
+  reserved "old ;" ;
+  extensions 100 to 199 ;
+  oneof choice {
+    string left = 6 ;
+    int32 right = 7 [deprecated = true] ;
+  }
+  repeated group Result = 8 {
+    required string url = 9 ;
+  } ;
+  optional int32 a = 10 ; optional int32 b = 11  ;
+  optional int32 c = 12 /* why ; */ ;
+  optional int32 d = 13
+    [deprecated = true] ;
+} ;
+
+enum Color {
+  RED = 0 ;
+  BLUE = 1 [deprecated = true] ;
+} ;
+
+extend Outer {
+  optional int32 extra = 100 ;
+} ;
+
+service Search {
+  rpc Get(Outer) returns (Outer) ;
+  rpc List(Outer) returns (Outer) {
+    option deprecated = true ;
+  } ;
+} ;

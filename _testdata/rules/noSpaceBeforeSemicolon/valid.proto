@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+// string commented_out = 1 ;
+/* string also_commented_out = 2 ; */
+message Valid {
+  string  aligned    = 1;
+  string  other_name = 2;  // Trailing comment ;
+  string  quoted     = 3 [json_name = "a ;"];
+  string  wrapped    = 4 [
+    deprecated = true
+  ]
+  ;
+  string  commented  = 5 // The semicolon is on the next line ;
+	;
+  ;
+}
+
+message Empty { }

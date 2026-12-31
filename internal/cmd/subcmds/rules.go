@@ -67,6 +67,10 @@ func newAllInternalRules(
 			option.QuoteConsistentOption.Quote,
 			fixMode,
 		),
+		rules.NewNoSpaceBeforeSemicolonRule(
+			option.NoSpaceBeforeSemicolon.Severity,
+			fixMode,
+		),
 		rules.NewOrderRule(
 			option.Order.Severity,
 			fixMode,
