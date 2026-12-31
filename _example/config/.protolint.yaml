@@ -64,6 +64,7 @@ lint:
       - FIELD_NUMBERS_ORDER_ASCENDING
       - ENUM_FIRST_VALUE_ZERO
       - RPC_REQUEST_RESPONSE_NAMES_END_WITH
+      - NO_SPACE_BEFORE_SEMICOLON
 
     # The specific linters to remove.
     remove:

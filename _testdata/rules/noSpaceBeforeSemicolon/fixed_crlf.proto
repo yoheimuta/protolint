@@ -1,0 +1,5 @@
+syntax = "proto3";
+
+message Crlf {
+  string name = 1;
+}

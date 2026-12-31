@@ -245,3 +245,64 @@ message Req2 {
 		}
 	})
 }
+
+func TestCmdLint_Run_NoSpaceBeforeSemicolonIsOptIn(t *testing.T) {
+	const input = "syntax = \"proto3\";\n\nmessage Foo {\n  string name = 1 ;\n}\n"
+	const fixed = "syntax = \"proto3\";\n\nmessage Foo {\n  string name = 1;\n}\n"
+	const disabled = "lint:\n  rules:\n    remove:\n      - MAX_LINE_LENGTH\n"
+	const enabled = "lint:\n  rules:\n    add:\n      - NO_SPACE_BEFORE_SEMICOLON\n"
+
+	tests := []struct {
+		name         string
+		config       string
+		fix          bool
+		wantExitCode osutil.ExitCode
+		wantContent  string
+	}{
+		{"not reported by default", disabled, false, osutil.ExitSuccess, input},
+		{"not fixed by default", disabled, true, osutil.ExitSuccess, input},
+		{"reported when it is added", enabled, false, osutil.ExitLintFailure, input},
+		{"fixed when it is added", enabled, true, osutil.ExitSuccess, fixed},
+	}
+
+	for _, tc := range tests {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			filePath := filepath.Join(dir, "test.proto")
+			configPath := filepath.Join(dir, ".protolint.yaml")
+			if err := os.WriteFile(filePath, []byte(input), 0644); err != nil {
+				t.Fatalf("failed to write test file: %v", err)
+			}
+			if err := os.WriteFile(configPath, []byte(tc.config), 0644); err != nil {
+				t.Fatalf("failed to write config file: %v", err)
+			}
+
+			args := []string{"-config_path", configPath}
+			if tc.fix {
+				args = append(args, "-fix")
+			}
+			flags, err := lint.NewFlags(append(args, filePath))
+			if err != nil {
+				t.Fatalf("failed to parse flags: %v", err)
+			}
+
+			var stdout, stderr bytes.Buffer
+			cmdLint, err := lint.NewCmdLint(flags, &stdout, &stderr)
+			if err != nil {
+				t.Fatalf("failed to create CmdLint: %v", err)
+			}
+
+			if exitCode := cmdLint.Run(); exitCode != tc.wantExitCode {
+				t.Errorf("got exit code %v, want %v (stderr: %s)", exitCode, tc.wantExitCode, stderr.String())
+			}
+			content, err := os.ReadFile(filePath)
+			if err != nil {
+				t.Fatalf("failed to read file: %v", err)
+			}
+			if string(content) != tc.wantContent {
+				t.Errorf("got %q, want %q", string(content), tc.wantContent)
+			}
+		})
+	}
+}

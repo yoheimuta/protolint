@@ -36,4 +36,5 @@ type RulesOption struct {
 	Underscore                      CustomizableSeverityOption            `yaml:"underscore" json:"underscore" toml:"underscore"`
 	FieldNumbersOrderAscending      CustomizableSeverityOption            `yaml:"field_numbers_order_ascending" json:"field_numbers_order_ascending" toml:"field_numbers_order_ascending"`
 	EnumFirstValueZero              CustomizableSeverityOption            `yaml:"enum_first_value_zero" json:"enum_first_value_zero" toml:"enum_first_value_zero"`
+	NoSpaceBeforeSemicolon          CustomizableSeverityOption            `yaml:"no_space_before_semicolon" json:"no_space_before_semicolon" toml:"no_space_before_semicolon"`
 }
