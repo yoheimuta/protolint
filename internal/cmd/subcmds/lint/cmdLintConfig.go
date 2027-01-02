@@ -1,6 +1,9 @@
 package lint
 
 import (
+	"fmt"
+	"slices"
+
 	"github.com/yoheimuta/protolint/internal/addon/plugin/shared"
 	"github.com/yoheimuta/protolint/internal/cmd/subcmds"
 	"github.com/yoheimuta/protolint/internal/linter/config"
@@ -51,15 +54,27 @@ func NewCmdLintConfig(
 // GenRules generates rules which are applied to the filename path.
 func (c CmdLintConfig) GenRules(
 	f *file.ProtoFile,
-) ([]rule.HasApply, error) {
+) ([]rule.HasApply, []string, error) {
 	allRules, err := subcmds.NewAllRules(c.external.Lint.RulesOption, c.fixMode, c.autoDisableType, c.verbose, c.plugins)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
+	}
+
+	allRuleIDs := allRules.IDs()
+	for _, id := range c.external.Lint.Rules.Add {
+		if !slices.Contains(allRuleIDs, id) {
+			return nil, nil, fmt.Errorf("unknown rule %q in rules.add", id)
+		}
+	}
+	for _, id := range c.external.Lint.Rules.Remove {
+		if !slices.Contains(allRuleIDs, id) {
+			return nil, nil, fmt.Errorf("unknown rule %q in rules.remove", id)
+		}
 	}
 
 	var defaultRuleIDs []string
 	if c.external.Lint.Rules.AllDefault {
-		defaultRuleIDs = allRules.IDs()
+		defaultRuleIDs = allRuleIDs
 	} else {
 		defaultRuleIDs = allRules.Default().IDs()
 	}
@@ -72,7 +87,7 @@ func (c CmdLintConfig) GenRules(
 		hasApplies = append(hasApplies, r)
 	}
 
-	return hasApplies, nil
+	return hasApplies, allRuleIDs, nil
 }
 
 // IsModifyingMode returns true if the linter is in a mode that modifies files.

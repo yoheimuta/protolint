@@ -166,7 +166,7 @@ func (c *CmdLint) runOneFile(
 ) (*file.ProtoFile, []report.Failure, error) {
 	// Gen rules first
 	// If there is no rule, we can skip parse proto file
-	rs, err := cfg.GenRules(f)
+	rs, allRuleIDs, err := cfg.GenRules(f)
 	if err != nil {
 		return f, nil, err
 	}
@@ -174,6 +174,7 @@ func (c *CmdLint) runOneFile(
 		return f, []report.Failure{}, nil
 	}
 
+	verifiedDirectives := false
 	failures, err := c.l.Run(func(p *parser.Proto) (*parser.Proto, error) {
 		// Recreate a protoFile if the previous rule changed the filename.
 		if p != nil && p.Meta.Filename != f.DisplayPath() {
@@ -193,6 +194,12 @@ func (c *CmdLint) runOneFile(
 				return nil, ParseError{Message: err.Error()}
 			}
 			return nil, ParseError{Message: fmt.Sprintf("%s. Use -v for more details", err)}
+		}
+		if !verifiedDirectives {
+			if err := validateDirectives(proto, allRuleIDs); err != nil {
+				return nil, err
+			}
+			verifiedDirectives = true
 		}
 		return proto, nil
 	}, rs)

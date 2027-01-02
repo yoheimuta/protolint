@@ -330,6 +330,11 @@ func main() {
 
 See `internal/addon/rules` in detail.
 
+When linting, rule IDs in `rules.add`, `rules.remove`, and `protolint:disable`/
+`protolint:enable` comments are checked against built-in and loaded plugin rules.
+Unknown IDs (including trailing whitespace in configuration values) cause a
+configuration or directive error instead of being silently ignored.
+
 The rule set follows:
 
 - [Official Style Guide](https://protobuf.dev/programming-guides/style/). This is enabled by default. Basically, these rules can fix the violations by appending `-fix` option.
