@@ -43,6 +43,7 @@ lint:
       - INDENT
       - SERVICE_NAMES_END_WITH
       - FIELD_NAMES_EXCLUDE_PREPOSITIONS
+      - FIELD_NAMES_EXCLUDE_RESERVED_NAMES
       - MESSAGE_NAMES_EXCLUDE_PREPOSITIONS
       - FILE_NAMES_LOWER_SNAKE_CASE
       - IMPORTS_SORTED
@@ -114,6 +115,21 @@ lint:
       # The specific keywords including prepositions to ignore. E.g. end_of_support is a term you would like to use, and skip checking.
       excludes:
         - end_of_support
+
+    # FIELD_NAMES_EXCLUDE_RESERVED_NAMES rule option.
+    field_names_exclude_reserved_names:
+      # Target languages whose reserved keywords are disallowed as field names.
+      # Supported: c, cpp (c++), csharp (c#, cs), go (golang), java,
+      # javascript (js), php, python (py), ruby (rb), rust (rs), typescript (ts).
+      languages:
+        - c
+        - cpp
+      # Additional custom reserved field names to disallow.
+      reserved_names:
+        - custom_reserved
+      # Field names to ignore even if they match a reserved keyword.
+      excludes:
+        - type
 
     # REPEATED_FIELD_NAMES_PLURALIZED rule option.
     ## The spec for each rules follows the implementation of https://github.com/gertd/go-pluralize.

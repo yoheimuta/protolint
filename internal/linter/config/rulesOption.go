@@ -10,6 +10,7 @@ type RulesOption struct {
 	EnumFieldNamesZeroValueEndWith  EnumFieldNamesZeroValueEndWithOption  `yaml:"enum_field_names_zero_value_end_with" json:"enum_field_names_zero_value_end_with" toml:"enum_field_names_zero_value_end_with"`
 	ServiceNamesEndWith             ServiceNamesEndWithOption             `yaml:"service_names_end_with" json:"service_names_end_with" toml:"service_names_end_with"`
 	FieldNamesExcludePrepositions   FieldNamesExcludePrepositionsOption   `yaml:"field_names_exclude_prepositions" json:"field_names_exclude_prepositions" toml:"field_names_exclude_prepositions"`
+	FieldNamesExcludeReservedNames  FieldNamesExcludeReservedNamesOption  `yaml:"field_names_exclude_reserved_names" json:"field_names_exclude_reserved_names" toml:"field_names_exclude_reserved_names"`
 	MessageNamesExcludePrepositions MessageNamesExcludePrepositionsOption `yaml:"message_names_exclude_prepositions" json:"message_names_exclude_prepositions" toml:"message_names_exclude_prepositions"`
 	RPCNamesCaseOption              RPCNamesCaseOption                    `yaml:"rpc_names_case" json:"rpc_names_case" toml:"rpc_names_case"`
 	RPCRequestResponseNamesEndWith  RPCRequestResponseNamesEndWithOption  `yaml:"rpc_request_response_names_end_with" json:"rpc_request_response_names_end_with" toml:"rpc_request_response_names_end_with"`

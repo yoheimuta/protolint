@@ -40,6 +40,7 @@ func newAllInternalRules(
 	serviceNamesEndWith := option.ServiceNamesEndWith
 	rpcRequestResponseNamesEndWith := option.RPCRequestResponseNamesEndWith
 	fieldNamesExcludePrepositions := option.FieldNamesExcludePrepositions
+	fieldNamesExcludeReservedNames := option.FieldNamesExcludeReservedNames
 	messageNamesExcludePrepositions := option.MessageNamesExcludePrepositions
 	messagesHaveComment := option.MessagesHaveComment
 	servicesHaveComment := option.ServicesHaveComment
@@ -136,6 +137,13 @@ func newAllInternalRules(
 			fieldNamesExcludePrepositions.Severity,
 			fieldNamesExcludePrepositions.Prepositions,
 			fieldNamesExcludePrepositions.Excludes,
+		),
+		rules.NewFieldNamesExcludeReservedNamesRule(
+			fieldNamesExcludeReservedNames.Severity,
+			fieldNamesExcludeReservedNames.Languages,
+			fieldNamesExcludeReservedNames.ReservedNames,
+			fieldNamesExcludeReservedNames.Excludes,
+			autoDisableType,
 		),
 		rules.NewFieldsHaveCommentRule(
 			fieldsHaveComment.Severity,
