@@ -82,6 +82,7 @@ func newAllInternalRules(
 			maxLineLength.MaxChars,
 			maxLineLength.TabChars,
 		),
+		rules.NewPackageDefinedRule(option.PackageDefined.Severity),
 		rules.NewPackageNameLowerCaseRule(
 			option.PackageNameLowerCase.Severity,
 			fixMode,
