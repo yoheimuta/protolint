@@ -47,6 +47,7 @@ lint:
       - FILE_NAMES_LOWER_SNAKE_CASE
       - IMPORTS_SORTED
       - PACKAGE_NAME_LOWER_CASE
+      # - PACKAGE_DEFINED  # opt in to require a package declaration
       - ORDER
       - MESSAGES_HAVE_COMMENT
       - SERVICES_HAVE_COMMENT
